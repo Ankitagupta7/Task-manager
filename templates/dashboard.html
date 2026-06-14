@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TaskFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="alerts">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="page-wrapper">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-logo">
+        <div class="logo-dot"></div>
+        TaskFlow
+      </div>
+      <div class="nav-actions">
+        <span class="nav-user">Hello, <strong>{{ user.username }}</strong></span>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+      <div class="dash-header">
+        <h1>My Workspace</h1>
+        <p>{{ pending }} task{{ 's' if pending != 1 else '' }} remaining · {{ done }} completed</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-icon purple">📋</div>
+          <div class="stat-info">
+            <div class="num">{{ total }}</div>
+            <div class="label">Total Tasks</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <div class="num">{{ done }}</div>
+            <div class="label">Completed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pink">⏳</div>
+          <div class="stat-info">
+            <div class="num">{{ pending }}</div>
+            <div class="label">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Task -->
+      <div class="add-panel">
+        <h3>Add New Task</h3>
+        <form method="POST" action="{{ url_for('add_task') }}">
+          <div class="form-group">
+            <label>Task Title *</label>
+            <input type="text" name="title" placeholder="What needs to be done?" required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Add more details (optional)..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Priority</label>
+              <select name="priority">
+                <option value="low">🟢 Low</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="high">🔴 High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Due Date</label>
+              <input type="date" name="due_date">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <a href="{{ url_for('dashboard', filter='all') }}"    class="tab {% if filter_status == 'all'    %}active{% endif %}">All ({{ total }})</a>
+        <a href="{{ url_for('dashboard', filter='active') }}" class="tab {% if filter_status == 'active' %}active{% endif %}">Active ({{ pending }})</a>
+        <a href="{{ url_for('dashboard', filter='done') }}"   class="tab {% if filter_status == 'done'   %}active{% endif %}">Done ({{ done }})</a>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list">
+        {% if tasks %}
+          {% for task in tasks %}
+          <div class="task-card {% if task.status %}done{% endif %}" style="animation-delay: {{ loop.index0 * 0.05 }}s">
+
+            <!-- Toggle Complete -->
+            <a href="{{ url_for('toggle_task', task_id=task.id) }}" style="text-decoration:none;">
+              <div class="task-check {% if task.status %}checked{% endif %}">
+                {% if task.status %}✓{% endif %}
+              </div>
+            </a>
+
+            <!-- Body -->
+            <div class="task-body">
+              <div class="task-title">{{ task.title }}</div>
+              {% if task.description %}
+                <div class="task-desc">{{ task.description }}</div>
+              {% endif %}
+              <div class="task-meta">
+                <span class="badge badge-{{ task.priority }}">
+                  {{ task.priority | capitalize }} priority
+                </span>
+                {% if task.due_date %}
+                  <span class="badge badge-due">📅 {{ task.due_date }}</span>
+                {% endif %}
+                <span class="badge badge-due">{{ task.created_at.strftime('%b %d') }}</span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="task-actions">
+              <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-danger btn-sm"
+                 onclick="return confirm('Delete this task?')">Del</a>
+            </div>
+
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No tasks here. Add one above!</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /dashboard -->
+  </div><!-- /page-wrapper -->
+
+  <script>
+    setTimeout(() => document.querySelectorAll('.alert').forEach(a => a.style.opacity='0'), 3500);
+  </script>
+</body>
+</html>

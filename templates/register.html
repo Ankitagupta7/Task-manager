@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — TaskFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="alerts">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="page-wrapper">
+    <div class="auth-layout">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon">✦</div>
+          <span>TaskFlow</span>
+        </div>
+
+        <h2>Create account</h2>
+        <p>Start managing your tasks in seconds</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="johndoe" required minlength="3">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Min. 6 characters" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+            Create Account →
+          </button>
+        </form>
+
+        <div class="form-footer">
+          Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    setTimeout(() => document.querySelectorAll('.alert').forEach(a => a.style.opacity='0'), 3500);
+  </script>
+</body>
+</html>

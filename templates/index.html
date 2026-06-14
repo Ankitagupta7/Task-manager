@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Manage Your Day</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="page-wrapper">
+    <div class="landing">
+      <div class="landing-badge">✦ Productivity Reimagined</div>
+      <h1>Get Things<br><span>Done.</span></h1>
+      <p>A clean, fast task manager to organise your work, track progress, and hit every deadline.</p>
+      <div class="btn-group">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free →</a>
+        <a href="{{ url_for('login') }}"    class="btn btn-ghost">Sign In</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
